@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ComposableMap, Geographies, Geography, ZoomableGroup } from "react-simple-maps";
+import { ComposableMap, Geographies, Geography, Marker, ZoomableGroup } from "react-simple-maps";
 import { createClient } from "@supabase/supabase-js";
 import { COUNTRIES, COUNTRY_COUNT } from "./countries.js";
 
@@ -20,6 +20,7 @@ export default function App() {
   const [queue, setQueue] = useState([]);
   const [index, setIndex] = useState(0);
   const [marks, setMarks] = useState({});
+  const [mapIdSignature, setMapIdSignature] = useState("");
   const [correctCount, setCorrectCount] = useState(0);
   const [feedback, setFeedback] = useState("");
   const [startedAt, setStartedAt] = useState(null);
@@ -151,18 +152,23 @@ export default function App() {
         <ComposableMap projectionConfig={{ scale: 155 }} width={1000} height={520} className="world-map">
           <ZoomableGroup center={[0, 8]} minZoom={1} maxZoom={5}>
             <Geographies geography={GEO_URL}>
-              {({ geographies }) => geographies.map(geo => {
-                const id = String(geo.id).padStart(3, "0");
-                const state = marks[id];
-                return <Geography key={geo.rsmKey} geography={geo}
-                  onClick={() => answer(id)}
-                  style={{
-                    default: { fill: state === "correct" ? "#35c78a" : state === "wrong" ? "#ed6a70" : "#263951", stroke: "#101a2b", strokeWidth: 0.65, outline: "none", cursor: "pointer" },
-                    hover: { fill: state ? (state === "correct" ? "#35c78a" : "#ed6a70") : "#5c83ad", stroke: "#d8e6f4", strokeWidth: 1, outline: "none", cursor: "pointer" },
-                    pressed: { fill: "#7da5cf", outline: "none" }
-                  }} />;
-              })}
+              {({ geographies }) => <CountryShapes geographies={geographies} marks={marks} answer={answer} onIdsChange={setMapIdSignature} />}
             </Geographies>
+            {mapIdSignature && COUNTRIES.filter(country =>
+              !mapIdSignature.split(",").includes(country.id) && country.coordinates?.length === 2
+            ).map(country => {
+              const state = marks[country.id];
+              return <Marker key={country.code} coordinates={[country.coordinates[1], country.coordinates[0]]}>
+                <circle
+                  r={state === "correct" || state === "wrong" ? 4 : 3}
+                  fill={state === "correct" ? "#35c78a" : state === "wrong" ? "#ed6a70" : "#e4c47a"}
+                  stroke="#101a2b"
+                  strokeWidth={1}
+                  style={{ cursor: "pointer" }}
+                  onClick={() => answer(country.id)}
+                />
+              </Marker>;
+            })}
           </ZoomableGroup>
         </ComposableMap>
       </div>
@@ -212,4 +218,24 @@ function Leaderboard({ rows, error }) {
     </li>)}</ol> : <div className="empty-board">{error || "Ingen har tagit plats på listan ännu. Bli den första!"}</div>}
     <p className="board-caption">Sorteras efter flest rätt, därefter snabbast tid.</p>
   </section>;
+}
+
+function CountryShapes({ geographies, marks, answer, onIdsChange }) {
+  const ids = useMemo(
+    () => geographies.map(geo => String(geo.id).padStart(3, "0")),
+    [geographies]
+  );
+  useEffect(() => { onIdsChange(ids.join(",")); }, [ids, onIdsChange]);
+
+  return geographies.map(geo => {
+    const id = String(geo.id).padStart(3, "0");
+    const state = marks[id];
+    return <Geography key={geo.rsmKey} geography={geo}
+      onClick={() => answer(id)}
+      style={{
+        default: { fill: state === "correct" ? "#35c78a" : state === "wrong" ? "#ed6a70" : "#263951", stroke: "#101a2b", strokeWidth: 0.65, outline: "none", cursor: "pointer" },
+        hover: { fill: state ? (state === "correct" ? "#35c78a" : "#ed6a70") : "#5c83ad", stroke: "#d8e6f4", strokeWidth: 1, outline: "none", cursor: "pointer" },
+        pressed: { fill: "#7da5cf", outline: "none" }
+      }} />;
+  });
 }
