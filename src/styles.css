@@ -15,3 +15,5 @@ button,input{font:inherit}.app-shell{max-width:1180px;margin:auto;padding:0 34px
 @media(max-width:650px){.app-shell{padding:0 17px}.topbar{height:64px}.hero{margin:66px auto 50px}.hero h1{letter-spacing:-2px}.intro{font-size:15px}.home-stats{gap:25px}.home-stats strong{font-size:23px}.home-stats span{font-size:10px}.leaderboard{padding:20px 17px;margin-top:48px}.game{padding-top:27px}.game-heading h2{font-size:27px}.map-wrap{margin-top:16px}.legend{gap:13px;font-size:10px}.results{margin-top:48px}.results h1{font-size:40px}.score-panel{padding:20px}.score-number{font-size:44px}.name-form{flex-direction:column}.name-form .primary-button{width:100%}.result-actions{flex-direction:column}.result-grid{gap:7px}.result-grid div{padding:12px 10px}.result-grid strong{font-size:18px}.leaderboard li{grid-template-columns:27px 1fr 55px 45px;gap:7px}}
 
 .saved-note{color:#72e3b6!important;font-weight:600}
+
+.map-wrap circle{transition:r .12s,fill .12s}.map-wrap circle:hover{r:5}
