@@ -5,7 +5,8 @@ A Swedish geography game: click the requested country on an interactive world ma
 ## Run locally
 1. Install Node.js 20+.
 2. Run `npm install`.
-3. Run `npm run dev`.
+3. Run `npm test` to validate the 202-country dataset.
+4. Run `npm run dev`.
 
 ## Enable the permanent global leaderboard
 The game works without a Supabase project, but the shared top 10 requires Supabase.
