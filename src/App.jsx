@@ -28,6 +28,7 @@ export default function App() {
   const [leaderboard, setLeaderboard] = useState([]);
   const [leaderboardError, setLeaderboardError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [scoreSaved, setScoreSaved] = useState(false);
 
   const current = queue[index];
   const correct = correctCount;
@@ -63,6 +64,7 @@ export default function App() {
     setIndex(0);
     setMarks({});
     setCorrectCount(0);
+    setScoreSaved(false);
     setFeedback("");
     setElapsed(0);
     setStartedAt(Date.now());
@@ -103,6 +105,7 @@ export default function App() {
       return;
     }
     await loadLeaderboard();
+    setScoreSaved(true);
     setName("");
   };
 
@@ -165,7 +168,7 @@ export default function App() {
       </div>
       {mapLegend}
       <p className="map-hint">Klicka på landet du tror är <strong>{current?.name}</strong>. Du kan zooma in på kartan.</p>
-      <div className="game-footer"><span>{index + 1} av {queue.length} besvarade</span><button className="text-button" onClick={() => { if (confirm("Avsluta spelet? Ditt resultat sparas inte.")) setScreen("home"); }}>Avsluta</button></div>
+      <div className="game-footer"><span>{index} av {queue.length} besvarade</span><button className="text-button" onClick={() => { if (confirm("Avsluta spelet? Ditt resultat sparas inte.")) setScreen("home"); }}>Avsluta</button></div>
     </section>}
 
     {finished && <section className="results">
@@ -187,10 +190,10 @@ export default function App() {
       <section className="submit-score">
         <h3>Ta en plats på topplistan</h3>
         <p>Skriv ditt namn och spara ditt resultat.</p>
-        {supabase ? <form onSubmit={saveScore} className="name-form">
+        {supabase && !scoreSaved ? <form onSubmit={saveScore} className="name-form">
           <input value={name} onChange={e => setName(e.target.value)} maxLength={24} placeholder="Ditt namn" required />
           <button className="primary-button" disabled={saving}>{saving ? "Sparar…" : "Spara resultat"}</button>
-        </form> : <p className="setup-note">Topplistan kräver att Supabase kopplas in. Se README för installation.</p>}
+        </form> : scoreSaved ? <p className="saved-note">Resultatet är sparat på topplistan.</p> : <p className="setup-note">Topplistan kräver att Supabase kopplas in. Se README för installation.</p>}
         {leaderboardError && <p className="error-note">{leaderboardError}</p>}
       </section>
       <Leaderboard rows={leaderboard} error={leaderboardError} />
