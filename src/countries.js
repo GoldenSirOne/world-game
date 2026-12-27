@@ -12,7 +12,17 @@ export const COUNTRIES = allCountries
     name: c.translations?.swe?.common || c.name.common,
     englishName: c.name.common
   }))
-  .filter(c => c.id !== "000")
-  .sort((a, b) => a.name.localeCompare(b.name, "sv"));
+  .filter(c => c.id !== "000");
+
+if (!COUNTRIES.some(country => country.code === "XKX")) {
+  COUNTRIES.push({
+    id: "383",
+    code: "XKX",
+    name: "Kosovo",
+    englishName: "Kosovo"
+  });
+}
+
+COUNTRIES.sort((a, b) => a.name.localeCompare(b.name, "sv"));
 
 export const COUNTRY_COUNT = 202;
