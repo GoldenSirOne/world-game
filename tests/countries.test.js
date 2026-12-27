@@ -12,6 +12,6 @@ test("the quiz contains exactly 202 distinct countries and territories", () => {
 test("every quiz entry has a name and a numeric map identifier", () => {
   for (const country of COUNTRIES) {
     assert.ok(country.name, `Missing name for ${country.code}`);
-    assert.match(country.id, /^\\d{3}$/);
+    assert.match(country.id, /^\d{3}$/);
   }
 });
