@@ -20,6 +20,7 @@ export default function App() {
   const [queue, setQueue] = useState([]);
   const [index, setIndex] = useState(0);
   const [marks, setMarks] = useState({});
+  const [correctCount, setCorrectCount] = useState(0);
   const [feedback, setFeedback] = useState("");
   const [startedAt, setStartedAt] = useState(null);
   const [elapsed, setElapsed] = useState(0);
@@ -29,8 +30,7 @@ export default function App() {
   const [saving, setSaving] = useState(false);
 
   const current = queue[index];
-  const correct = Object.values(marks).filter(v => v === "correct").length;
-  const attempted = Object.keys(marks).length;
+  const correct = correctCount;
   const finished = screen === "result";
 
   useEffect(() => {
@@ -62,6 +62,7 @@ export default function App() {
     setQueue(shuffle(COUNTRIES));
     setIndex(0);
     setMarks({});
+    setCorrectCount(0);
     setFeedback("");
     setElapsed(0);
     setStartedAt(Date.now());
@@ -69,11 +70,12 @@ export default function App() {
   };
 
   const answer = (featureId) => {
-    if (!current || marks[featureId]) return;
+    if (!current || feedback) return;
     const picked = COUNTRIES.find(c => c.id === String(featureId).padStart(3, "0"));
     if (!picked) return;
     const isCorrect = picked.code === current.code;
     setMarks(prev => ({ ...prev, [featureId]: isCorrect ? "correct" : "wrong" }));
+    if (isCorrect) setCorrectCount(value => value + 1);
     setFeedback(isCorrect ? `Rätt! ${current.name}.` : `Inte riktigt – du klickade på ${picked.name}. Rätt land var ${current.name}.`);
     window.setTimeout(() => {
       if (index + 1 >= queue.length) {
@@ -142,7 +144,7 @@ export default function App() {
       <div className="progress-row"><span>{index + 1} <small>/ {queue.length}</small></span><span>{correct} rätt</span></div>
       <div className="progress-track"><div style={{ width: `${(index / queue.length) * 100}%` }} /></div>
       {feedback && <div className={feedback.startsWith("Rätt") ? "feedback good" : "feedback bad"}>{feedback}</div>}
-      <div className="map-wrap">
+      <div className="map-wrap" style={{ pointerEvents: feedback ? "none" : "auto" }}>
         <ComposableMap projectionConfig={{ scale: 155 }} width={1000} height={520} className="world-map">
           <ZoomableGroup center={[0, 8]} minZoom={1} maxZoom={5}>
             <Geographies geography={GEO_URL}>
@@ -152,8 +154,8 @@ export default function App() {
                 return <Geography key={geo.rsmKey} geography={geo}
                   onClick={() => answer(id)}
                   style={{
-                    default: { fill: state === "correct" ? "#35c78a" : state === "wrong" ? "#ed6a70" : "#263951", stroke: "#101a2b", strokeWidth: 0.65, outline: "none", cursor: state ? "default" : "pointer" },
-                    hover: { fill: state ? (state === "correct" ? "#35c78a" : "#ed6a70") : "#5c83ad", stroke: "#d8e6f4", strokeWidth: 1, outline: "none", cursor: state ? "default" : "pointer" },
+                    default: { fill: state === "correct" ? "#35c78a" : state === "wrong" ? "#ed6a70" : "#263951", stroke: "#101a2b", strokeWidth: 0.65, outline: "none", cursor: "pointer" },
+                    hover: { fill: state ? (state === "correct" ? "#35c78a" : "#ed6a70") : "#5c83ad", stroke: "#d8e6f4", strokeWidth: 1, outline: "none", cursor: "pointer" },
                     pressed: { fill: "#7da5cf", outline: "none" }
                   }} />;
               })}
@@ -163,7 +165,7 @@ export default function App() {
       </div>
       {mapLegend}
       <p className="map-hint">Klicka på landet du tror är <strong>{current?.name}</strong>. Du kan zooma in på kartan.</p>
-      <div className="game-footer"><span>{Object.keys(marks).length} av {queue.length} besvarade</span><button className="text-button" onClick={() => { if (confirm("Avsluta spelet? Ditt resultat sparas inte.")) setScreen("home"); }}>Avsluta</button></div>
+      <div className="game-footer"><span>{index + 1} av {queue.length} besvarade</span><button className="text-button" onClick={() => { if (confirm("Avsluta spelet? Ditt resultat sparas inte.")) setScreen("home"); }}>Avsluta</button></div>
     </section>}
 
     {finished && <section className="results">
