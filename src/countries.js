@@ -10,7 +10,8 @@ export const COUNTRIES = allCountries
     id: String(c.ccn3 || "").padStart(3, "0"),
     code: c.cca3,
     name: c.translations?.swe?.common || c.name.common,
-    englishName: c.name.common
+    englishName: c.name.common,
+    coordinates: c.latlng
   }))
   .filter(c => c.id !== "000");
 
@@ -19,7 +20,8 @@ if (!COUNTRIES.some(country => country.code === "XKX")) {
     id: "383",
     code: "XKX",
     name: "Kosovo",
-    englishName: "Kosovo"
+    englishName: "Kosovo",
+    coordinates: [42.6, 20.9]
   });
 }
 
