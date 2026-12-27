@@ -20,3 +20,11 @@ The browser uses only the Supabase anon key; never put a service-role key in fro
 
 ## Country list and map
 The quiz uses the 193 UN member states plus Vatican City, Palestine, Taiwan, Kosovo, Western Sahara, Cook Islands, Niue, Greenland and Faroe Islands. The map geometry is loaded from World Atlas at runtime. Some very small territories may be difficult to click at the default zoom; zoom in to select them.
+
+## Deploy to Vercel
+1. Import this GitHub repository in Vercel.
+2. Keep the framework preset as **Vite**.
+3. Set the environment variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the Vercel project settings.
+4. Deploy. Vercel uses `npm run build` and publishes `dist`.
+
+Without the Supabase variables, the game itself still runs, but shared leaderboard scores cannot be read or saved.
